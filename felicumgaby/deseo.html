@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pide un deseo 🥳</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap');
+        body {
+            font-family: 'Dancing Script', cursive; /* Fuente para toda la página */
+            /* Fondo de imagen de dientes */
+            background-image: url('img/fondo.jpg');
+            background-size: cover; /* Cubre todo el área */
+            background-repeat: repeat; /* Repite la imagen si es un patrón */
+            background-color: #f0f8ff; /* Color de respaldo */
+            min-height: 100vh; /* Usar min-height para permitir que el contenido empuje la altura */
+            margin: 0;
+            /* overflow: hidden; ELIMINADO */
+        }
+        #deseo-audio-player {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            z-index: 10; /* Asegura que esté por encima de otros elementos */
+            width: 300px; /* Un ancho razonable */
+            border-radius: 10px;
+            background-color: #ffe0e6;
+            accent-color: #e84393;
+        }
+
+        /* Media query para móviles */
+        @media (max-width: 768px) {
+            #deseo-audio-player {
+                width: 250px; /* Más pequeño en tablets y móviles */
+            }
+        }
+
+        @media (max-width: 480px) {
+            #deseo-audio-player {
+                width: 90%; /* Ocupa casi todo el ancho menos los bordes */
+                left: 5%;
+                top: 15px;
+            }
+        }
+        #birthday-canvas-deseo { /* Canvas para la animación */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Detrás de todo */
+        }
+        .wish-card {
+            max-width: 600px; /* Un poco más ancho para la letra */
+            text-align: center;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.7); /* Más transparente */
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 1; /* Asegura que esté por encima del canvas */
+            margin: 50px auto; /* Centrar horizontalmente y añadir margen superior/inferior */
+            display: block; /* Necesario para margin auto */
+        }
+        .wish-card h1 {
+            color: #e84393;
+            /* font-family: 'Pacifico', cursive; ELIMINADO */
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .wish-card p {
+            /* font-family: 'Pacifico', cursive; ELIMINADO */
+            font-size: 1.3rem; /* Ajustado para legibilidad con Dancing Script */
+            line-height: 1.9; /* Ajustado para legibilidad con Dancing Script */
+            margin-bottom: 10px;
+            color: #000; /* Color negro */
+        }
+        .wish-card p:last-of-type {
+            margin-bottom: 20px; /* Espacio antes del botón */
+        }
+        .small-message {
+            /* font-family: 'Roboto', sans-serif; ELIMINADO */
+            font-size: 1rem; /* Ajustado para legibilidad con Dancing Script */
+            color: #555;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+        .mañanitas-img {
+            max-width: 50%; /* Ajusta el tamaño de la imagen */
+            height: auto;
+            display: block; /* Para centrar con margin auto */
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 20px; /* Espacio superior */
+            margin-bottom: 20px; /* Espacio inferior */
+            border-radius: 10px; /* Bordes suaves */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* Sombra sutil */
+            transition: all 0.3s ease; /* Transición suave para animaciones */
+        }
+        .mañanitas-img:hover {
+            transform: scale(1.1); /* Agrandar al pasar el cursor */
+            opacity: 0.8; /* Hacer más transparente al pasar el cursor */
+        }
+        .btn-pink {
+            /* font-family: 'Pacifico', cursive; ELIMINADO */
+            font-size: 1.2rem; /* Un poco más grande para que la fuente se lea bien */
+            padding: 0.5rem 1.5rem; /* Ajuste de padding */
+            transition: all 0.3s ease;
+            --bs-btn-color: #fff;
+            --bs-btn-bg: #e84393;
+            --bs-btn-border-color: #e84393;
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: #d83383;
+            --bs-btn-hover-border-color: #c82373;
+            --bs-btn-active-bg: #c82373;
+            --bs-btn-active-border-color: #b81363;
+        }
+
+        .btn-pink:hover {
+            transform: scale(1.05);
+        }
+        /* Media query para móviles */
+        @media (max-width: 480px) {
+            .wish-card {
+                padding: 20px;
+                max-width: 90%;
+            }
+            .wish-card h1 {
+                font-size: 2rem;
+            }
+            .wish-card p {
+                font-size: 0.9rem;
+            }
+        }
+        .footer-message {
+            font-family: 'Dancing Script', cursive;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #000; /* Color negro */
+            padding: 15px;
+            width: 100%; /* Asegura que ocupe todo el ancho */
+            margin-top: 30px; /* Espacio entre el botón y el footer */
+            background-color: rgba(255, 255, 255, 0.7); /* Fondo semitransparente */
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="deseo-audio-player" controls autoplay loop>
+        <source src="https://www.dropbox.com/scl/fi/kaltgjk1bv30qoempn9lc/Javier-Sol-s-Las-Ma-anitas.mp3?rlkey=8lnkhod17chuigordndhq3e05&st=qv41gndc&dl=1" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <canvas id="birthday-canvas-deseo"></canvas>
+
+    <div class="wish-card">
+        <h1>🎉 Las Mañanitas 🎂</h1>
+        <img src="img/1.png" alt="Imagen 1" class="img-fluid my-3 mañanitas-img"> ✨
+        <p>Estas son las mañanitas que cantaba el Rey David<br>hoy por ser día de tu santo te las cantamos aquí. 🥳</p>
+        <p>Despierta, mi bien, despierta, mira que ya amaneció<br>ya los pajarillos cantan, la luna ya se metió.</p>
+        <p>Qué linda está la mañana en que vengo a saludarte<br>venimos todos con gusto y placer a felicitarte. 🎉</p>
+        <p>El día en que tú naciste nacieron todas las flores<br>en la pila del bautizo cantaron los ruiseñores.</p>
+        <p>Ya viene amaneciendo, ya la luz del día nos vio<br>levántate de mañana mira que ya amaneció.</p>
+        <p>Quisiera ser solecito para entrar por tu ventana<br>y darte los buenos días acostadita en tu cama. ✨</p>
+        <p>Quisiera ser un San Juan, quisiera ser un San Pedro<br>pa’ venirte a saludar con la música del cielo.</p>
+        <p>Con jazmines y flores hoy te vengo a saludar.</p>
+        <p>Hoy por ser día de tu santo te venimos a cantar. 💖</p>
+        <img src="img/2.png" alt="Imagen 2" class="img-fluid my-3 mañanitas-img"> ✨
+        <img src="img/12.jpg" alt="Imagen 12" class="img-fluid my-3 mañanitas-img">
+        <p class="small-message">¡Feliz Cumpleaños, Gaby! Sopla las velitas y pide un deseo. Cierra tus ojitos y sopla las velas. ✨</p>
+        <a href="index.html" class="btn btn-lg btn-pink mt-3">Volver a la sorpresa</a>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <footer>
+        <p class="footer-message">🎉 De Erick para Gaby, felicidades. Que tu sonrisa ilumine cada día, como en cada foto que me alegra el alma. 😉🎈</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('birthday-canvas-deseo');
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = [];
+            const particleCount = 100; // Menos partículas para no distraer de la letra
+            const colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#1abc9c', '#e84393'];
+
+            function createParticles() {
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height - height,
+                        vx: Math.random() * 3 - 1.5, // Velocidad horizontal más suave
+                        vy: Math.random() * 4 + 1, // Velocidad vertical (caída) más suave
+                        radius: Math.random() * 4 + 1,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.fillStyle = p.color;
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            function update() {
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.y > height + p.radius) {
+                        p.x = Math.random() * width;
+                        p.y = -p.radius;
+                    }
+                    if (p.x < -p.radius || p.x > width + p.radius) {
+                        p.x = Math.random() * width;
+                        p.y = -p.radius;
+                    }
+                });
+            }
+
+            function animate() {
+                draw();
+                update();
+                requestAnimationFrame(animate);
+            }
+
+            createParticles();
+            animate();
+        });
+    </script>
+</body>
+</html>
